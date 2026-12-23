@@ -19,4 +19,6 @@ export type TicketDetail = Ticket & { description: string }
 
 export type TicketPage = { items: Ticket[]; nextCursor: number | null }
 
+export type TicketSummary = { id: number; title: string; status: TicketStatus }
+
 export type User = { id: number; email: string; name: string; role: 'agent' | 'viewer'; team: string }

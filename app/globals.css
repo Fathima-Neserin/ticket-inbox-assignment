@@ -38,3 +38,11 @@ button { cursor: pointer; }
 .results { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin-top: 4px; padding: 6px 0; list-style: none; }
 .results li { padding: 6px 12px; font-size: 14px; }
 .toolbar { display: flex; gap: 8px; align-items: center; }
+.ticket-filters { padding: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.ticket-filters label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ticket-search input { min-width: 240px; }
+.ticket-detail { margin-top: 16px; padding: 20px; }
+.ticket-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.ticket-meta dt { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.ticket-meta dd { margin: 4px 0 0; }
+.ticket-description { white-space: pre-wrap; }

@@ -1,12 +1,7 @@
-// Shared helpers for talking to the ticket API.
-// Used by server components, server actions, route handlers and client components.
+import 'server-only'
 
-import type { TicketStatus } from './types'
-
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'
-
-// TODO(auth): temporary token until login exists
-const TOKEN = process.env.NEXT_PUBLIC_API_TOKEN
+import { cookies } from 'next/headers'
+import { ACCESS_TOKEN_COOKIE, getApiBaseUrl } from './auth'
 
 export class ApiError extends Error {
   constructor(
@@ -19,28 +14,25 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const accessToken = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value
+  if (!accessToken) {
+    throw new ApiError(401, 'missing_token', 'A signed-in session is required')
+  }
+
+  const headers = new Headers(init.headers)
+  if (!headers.has('content-type')) {
+    headers.set('content-type', 'application/json')
+  }
+  headers.set('authorization', `Bearer ${accessToken}`)
+
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${TOKEN}`,
-      ...init.headers,
-    },
+    headers,
+    cache: 'no-store',
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw new ApiError(res.status, body.error ?? 'unknown', body.message ?? res.statusText)
   }
   return res.json() as Promise<T>
-}
-
-export const STATUS_OPTIONS: { value: TicketStatus; label: string }[] = [
-  { value: 'open', label: 'Open' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-]
-
-export function statusLabel(status: TicketStatus) {
-  return STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status
 }

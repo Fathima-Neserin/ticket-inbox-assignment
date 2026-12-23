@@ -1,20 +1,28 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Ticket } from '@/lib/types'
 import { StatusSelect } from './StatusSelect'
 import { StatusPill } from './StatusPill'
 
 type Density = 'comfortable' | 'compact'
 
-export function TicketTable({ tickets }: { tickets: Ticket[] }) {
-  // Remember the user's preferred density between visits.
-  const [density, setDensity] = useState<Density>(() =>
-    typeof window !== 'undefined'
-      ? ((localStorage.getItem('density') as Density) ?? 'comfortable')
-      : 'comfortable',
-  )
+export function TicketTable({
+  tickets,
+  canChangeStatus,
+}: {
+  tickets: Ticket[]
+  canChangeStatus: boolean
+}) {
+  const [density, setDensity] = useState<Density>('comfortable')
+
+  useEffect(() => {
+    const savedDensity = localStorage.getItem('density')
+    if (savedDensity === 'comfortable' || savedDensity === 'compact') {
+      setDensity(savedDensity)
+    }
+  }, [])
 
   function toggle() {
     const next = density === 'compact' ? 'comfortable' : 'compact'
@@ -36,22 +44,34 @@ export function TicketTable({ tickets }: { tickets: Ticket[] }) {
             <th>Category</th>
             <th>Priority</th>
             <th>Status</th>
-            <th>Change</th>
+            {canChangeStatus && <th>Change</th>}
           </tr>
         </thead>
         <tbody>
           {tickets.map((t) => (
-            <tr key={t.id}>
-              <td className="muted">{t.id}</td>
-              <td><Link href={`/tickets/${t.id}`}>{t.title}</Link></td>
-              <td>{t.category.name}</td>
-              <td>{t.priority}</td>
-              <td><StatusPill status={t.status} /></td>
-              <td><StatusSelect id={t.id} status={t.status} /></td>
-            </tr>
+            <TicketRow key={t.id} ticket={t} canChangeStatus={canChangeStatus} />
           ))}
         </tbody>
       </table>
     </div>
+  )
+}
+
+function TicketRow({ ticket, canChangeStatus }: { ticket: Ticket; canChangeStatus: boolean }) {
+  const [status, setStatus] = useState(ticket.status)
+
+  return (
+    <tr>
+      <td className="muted">{ticket.id}</td>
+      <td><Link href={`/tickets/${ticket.id}`}>{ticket.title}</Link></td>
+      <td>{ticket.category.name}</td>
+      <td>{ticket.priority}</td>
+      <td><StatusPill status={status} /></td>
+      {canChangeStatus && (
+        <td>
+          <StatusSelect id={ticket.id} status={status} onStatusChange={setStatus} />
+        </td>
+      )}
+    </tr>
   )
 }

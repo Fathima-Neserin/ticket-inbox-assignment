@@ -9,7 +9,7 @@ You're taking over a prototype of a support-ticket inbox (Next.js 16). It talks 
 You'll get the **API URL** and its **docs** at `<API URL>/docs`. Read "Rules you must design for" at the top of the docs. You can try any endpoint there.
 
 ```bash
-cp .env.example .env.local   # put the API URL in API_URL and NEXT_PUBLIC_API_URL
+cp .env.example .env.local   # put the API base URL in API_URL
 npm install
 npm run dev                  # http://localhost:3000
 ```

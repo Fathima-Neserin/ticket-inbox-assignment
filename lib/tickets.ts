@@ -1,23 +1,35 @@
-import { cacheLife, cacheTag } from 'next/cache'
-import { api } from './api'
-import type { Category, TicketDetail, TicketPage } from './types'
+import { api, ApiError } from './api'
+import type { Category, TicketDetail, TicketPage, TicketStatus, TicketSummary } from './types'
 
-export async function getTickets(filters: { status?: string; q?: string } = {}) {
-  'use cache'
-  cacheLife('hours')
-  cacheTag('tickets')
-
+export async function getTickets(filters: { status?: TicketStatus; q?: string } = {}) {
   const params = new URLSearchParams()
   if (filters.status) params.set('status', filters.status)
   if (filters.q) params.set('q', filters.q)
-  return api<TicketPage>(`/tickets?${params}`)
+
+  let retriesRemaining = 2
+  while (true) {
+    try {
+      return await api<TicketPage>(`/tickets?${params}`)
+    } catch (cause) {
+      if (
+        retriesRemaining === 0 ||
+        !(cause instanceof ApiError) ||
+        cause.status !== 500 ||
+        cause.code !== 'upstream_unavailable'
+      ) {
+        throw cause
+      }
+      retriesRemaining -= 1
+    }
+  }
 }
 
 export async function getTicket(id: number) {
-  'use cache'
-  cacheLife('hours')
-  cacheTag('tickets')
   return api<TicketDetail>(`/tickets/${id}`)
+}
+
+export async function getRelatedTickets(id: number) {
+  return api<{ items: TicketSummary[] }>(`/tickets/${id}/related`)
 }
 
 export async function getCategories() {
